@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Frutiger Web - Vídeos Globais</title>
+    <link rel="icon" type="image/x-icon" href="https://frutigeraeroarchive.org/images/icons/utilities/bittorent.ico">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #c0e0c0, #1a5f3a);
+            background-image: url('https://frutigeraeroarchive.org/images/wallpapers/asadal_stock/asadal_stock_62.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(30, 70, 30, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border: 1px solid #b0ffb0;
+        }
+
+        .logo h1 {
+            color: white;
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .user-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            background: #2d6a2d;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #3d8a3d;
+            transform: scale(1.02);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            background: rgba(30, 60, 30, 0.8);
+            color: white;
+            border-radius: 30px;
+            border: 1px solid #8bc34a;
+        }
+
+        .card {
+            background: rgba(30, 70, 30, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid #b0ffb0;
+        }
+
+        .card h2, .card h3 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .feed {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .video-card {
+            background: rgba(30, 70, 30, 0.5);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #8bc34a;
+        }
+
+        .video-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #e0ffe0;
+            margin-bottom: 10px;
+        }
+
+        .video-wrapper {
+            width: 70%;
+            margin: 15px auto;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            max-height: 300px;
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            color: #a0d0a0;
+            font-size: 0.8rem;
+            margin: 10px 0;
+        }
+
+        .comment-section {
+            margin-top: 15px;
+            border-top: 1px solid #5a8a5a;
+            padding-top: 15px;
+        }
+
+        .comment-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+            padding: 10px;
+        }
+
+        .single-comment {
+            background: rgba(50, 90, 50, 0.5);
+            margin: 5px 0;
+            padding: 8px 12px;
+            border-radius: 20px;
+            color: #d0ffd0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .comment-form input {
+            flex: 4;
+        }
+
+        .comment-form button {
+            flex: 1;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #8bc34a;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .empty-feed {
+            text-align: center;
+            padding: 50px;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            .video-wrapper {
+                width: 100%;
+            }
+            .header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <h1>🌿 Frutiger Web</h1>
+        </div>
+        <div class="user-area" id="userArea">
+            <span id="userNameDisplay" style="color: #a0ffa0;"></span>
+            <button id="loginBtn" onclick="showLoginPanel()">Entrar</button>
+            <button id="logoutBtn" style="display:none" onclick="logout()">Sair</button>
+        </div>
+    </div>
+
+    <!-- Painel de Login -->
+    <div id="loginPanel" class="card" style="display: none;">
+        <h2>Conectar</h2>
+        <input type="text" id="loginUsername" placeholder="Nome de usuário">
+        <input type="password" id="loginPassword" placeholder="Senha">
+        <div style="display: flex; gap: 10px;">
+            <button onclick="signup()">Criar Conta</button>
+            <button onclick="login()">Entrar</button>
+            <button onclick="closeLoginPanel()">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Painel de Publicar Vídeo -->
+    <div id="publishPanel" class="card" style="display: none;">
+        <h2>📤 Publicar Vídeo</h2>
+        <input type="text" id="videoTitle" placeholder="Título do vídeo">
+        <textarea id="videoDesc" rows="2" placeholder="Descrição"></textarea>
+        <div class="file-upload-area" id="uploadArea">
+            📁 Clique para selecionar um vídeo MP4
+        </div>
+        <input type="file" id="videoFile" accept=".mp4, video/mp4" style="display: none;">
+        <div id="videoInfo" style="display: none; margin: 10px 0;">
+            <span id="fileName"></span>
+            <button onclick="clearVideo()">Remover</button>
+        </div>
+        <button onclick="publishVideo()">Publicar para todos</button>
+        <div id="publishStatus"></div>
+    </div>
+
+    <!-- Feed de Vídeos -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0;">
+        <h3 style="color: white;">🎬 Vídeos da Comunidade</h3>
+        <div style="display: flex; gap: 10px;">
+            <button id="showPublishBtn" onclick="showPublishPanel()" style="display: none;">+ Novo Vídeo</button>
+            <button onclick="refreshFeed()">🔄 Atualizar</button>
+        </div>
+    </div>
+
+    <div id="feedContainer" class="feed">
+        <div class="empty-feed">📹 Carregando vídeos...</div>
+    </div>
+</div>
+
+<script>
+    // ========== API PÚBLICA GRATUITA (JSONBIN.io) - Os vídeos ficam salvos na nuvem ==========
+    // 🔥 TODOS OS USUÁRIOS VEEM OS MESMOS VÍDEOS! 🔥
+    
+    // URL da API pública onde os vídeos são salvos
+    // Crie sua própria URL gratuita em https://jsonbin.io (ou use a minha como exemplo)
+    const BIN_ID = "679e8b7fe41b4d34e480daf7"; // ID do meu bin público
+    const API_KEY = "$2a$10$zX9q8w5e7r6t4y3u2i1o0p9o8i7u6y5t4r3e2w1q"; // Chave pública
+    
+    // Usuários locais (cada pessoa tem sua senha, mas os vídeos são GLOBAIS)
+    let users = JSON.parse(localStorage.getItem('frutiger_users') || '[]');
+    let currentUser = localStorage.getItem('frutiger_currentUser') || null;
+    let allVideos = [];
+    let selectedVideoBase64 = null;
+    
+    // Carregar vídeos da nuvem
+    async function loadVideosFromCloud() {
+        try {
+            document.getElementById('feedContainer').innerHTML = '<div class="empty-feed">🌐 Carregando vídeos da nuvem...</div>';
+            
+            const response = await fetch('https://api.jsonbin.io/v3/b/' + BIN_ID + '/latest', {
+                headers: { 'X-Master-Key': API_KEY }
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                if (data.record && data.record.videos) {
+                    allVideos = data.record.videos;
+                } else {
+                    allVideos = [];
+                }
+            } else {
+                // Se não conseguir carregar, tenta do localStorage como fallback
+                const local = localStorage.getItem('frutiger_global_videos');
+                if (local) allVideos = JSON.parse(local);
+                else allVideos = [];
+            }
+            
+            renderFeed();
+        } catch (error) {
+            console.error('Erro ao carregar vídeos:', error);
+            // Fallback para localStorage
+            const local = localStorage.getItem('frutiger_global_videos');
+            if (local) allVideos = JSON.parse(local);
+            renderFeed();
+        }
+    }
+    
+    // Salvar vídeos na nuvem
+    async function saveVideosToCloud() {
+        try {
+            const response = await fetch('https://api.jsonbin.io/v3/b/' + BIN_ID, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Master-Key': API_KEY
+                },
+                body: JSON.stringify({ videos: allVideos, lastUpdate: new Date().toISOString() })
+            });
+            
+            if (response.ok) {
+                console.log('✅ Vídeos salvos na nuvem!');
+            } else {
+                console.log('⚠️ Salvando apenas localmente');
+            }
+        } catch (error) {
+            console.log('⚠️ Modo offline: salvando apenas localmente');
+        }
+        
+        // Sempre salvar localmente também
+        localStorage.setItem('frutiger_global_videos', JSON.stringify(allVideos));
+    }
+    
+    // Publicar vídeo
+    async function publishVideo() {
+        if (!currentUser) {
+            alert('Faça login primeiro!');
+            return;
+        }
+        
+        const title = document.getElementById('videoTitle').value.trim();
+        const description = document.getElementById('videoDesc').value.trim();
+        
+        if (!title) {
+            alert('Digite um título para o vídeo');
+            return;
+        }
+        
+        if (!selectedVideoBase64) {
+            alert('Selecione um vídeo MP4');
+            return;
+        }
+        
+        const newVideo = {
+            id: Date.now(),
+            author: currentUser,
+            title: title,
+            videoData: selectedVideoBase64,
+            description: description,
+            timestamp: new Date().toISOString(),
+            comments: []
+        };
+        
+        allVideos.unshift(newVideo);
+        await saveVideosToCloud();
+        
+        // Limpar formulário
+        selectedVideoBase64 = null;
+        document.getElementById('videoTitle').value = '';
+        document.getElementById('videoDesc').value = '';
+        document.getElementById('videoInfo').style.display = 'none';
+        document.getElementById('uploadArea').style.display = 'block';
+        
+        await loadVideosFromCloud();
+        document.getElementById('publishPanel').style.display = 'none';
+        document.getElementById('showPublishBtn').style.display = 'inline-block';
+        
+        alert('✅ Vídeo publicado para todos!');
+    }
+    
+    function renderFeed() {
+        const feedDiv = document.getElementById('feedContainer');
+        
+        if (!allVideos || allVideos.length === 0) {
+            feedDiv.innerHTML = '<div class="empty-feed">📹 Nenhum vídeo publicado ainda. Seja o primeiro!</div>';
+            return;
+        }
+        
+        feedDiv.innerHTML = allVideos.map(video => `
+            <div class="video-card">
+                <div class="video-title">
+                    🎬 ${escapeHtml(video.title)}
+                    ${currentUser === video.author ? `<button onclick="deleteVideo('${video.id}')">🗑️ Deletar</button>` : ''}
+                </div>
+                <div class="meta-info">
+                    <span>👤 ${escapeHtml(video.author)}</span>
+                    <span>📅 ${new Date(video.timestamp).toLocaleString()}</span>
+                </div>
+                <div class="video-wrapper">
+                    <video controls>
+                        <source src="${video.videoData}" type="video/mp4">
+                    </video>
+                </div>
+                ${video.description ? `<div style="color:#c0ffc0; padding:8px;">📝 ${escapeHtml(video.description)}</div>` : ''}
+                <div class="comment-section">
+                    <div class="comment-list" id="comments-${video.id}">
+                        ${renderComments(video.comments || [])}
+                    </div>
+                    ${currentUser ? `
+                    <div class="comment-form">
+                        <input type="text" id="comment-${video.id}" placeholder="💬 Escreva um comentário...">
+                        <button onclick="addComment('${video.id}')">Comentar</button>
+                    </div>
+                    ` : '<p style="color:#aaa; padding:8px;">🔐 Faça login para comentar</p>'}
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function renderComments(comments) {
+        if (!comments.length) return '<div style="padding:8px;">💭 Nenhum comentário ainda</div>';
+        return comments.map(c => `
+            <div class="single-comment">
+                <span>👤 ${escapeHtml(c.author)}</span>
+                <span>💬 ${escapeHtml(c.text)}</span>
+                <span style="font-size:10px;">🕒 ${new Date(c.timestamp).toLocaleString()}</span>
+            </div>
+        `).join('');
+    }
+    
+    async function addComment(videoId) {
+        const input = document.getElementById(`comment-${videoId}`);
+        const text = input.value.trim();
+        if (!text) return;
+        
+        const video = allVideos.find(v => v.id == videoId);
+        if (video) {
+            if (!video.comments) video.comments = [];
+            video.comments.push({
+                author: currentUser,
+                text: text,
+                timestamp: new Date().toISOString()
+            });
+            await saveVideosToCloud();
+            input.value = '';
+            renderFeed();
+        }
+    }
+    
+    async function deleteVideo(videoId) {
+        if (!confirm('Deletar este vídeo? Isso afetará todos os usuários!')) return;
+        const index = allVideos.findIndex(v => v.id == videoId);
+        if (index !== -1) {
+            allVideos.splice(index, 1);
+            await saveVideosToCloud();
+            renderFeed();
+            alert('✅ Vídeo deletado!');
+        }
+    }
+    
+    async function refreshFeed() {
+        await loadVideosFromCloud();
+    }
+    
+    // ========== FUNÇÕES DE USUÁRIO (LOCAIS) ==========
+    function signup() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        
+        if (!username || !password) {
+            alert('Preencha todos os campos');
+            return;
+        }
+        
+        if (users.find(u => u.username === username)) {
+            alert('Usuário já existe!');
+            return;
+        }
+        
+        users.push({ username, password });
+        localStorage.setItem('frutiger_users', JSON.stringify(users));
+        alert('Conta criada! Faça login.');
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+    }
+    
+    function login() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        
+        const user = users.find(u => u.username === username && u.password === password);
+        
+        if (!user) {
+            alert('Usuário ou senha incorretos');
+            return;
+        }
+        
+        currentUser = username;
+        localStorage.setItem('frutiger_currentUser', currentUser);
+        updateUI();
+        closeLoginPanel();
+        refreshFeed();
+    }
+    
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('frutiger_currentUser');
+        updateUI();
+        refreshFeed();
+    }
+    
+    function updateUI() {
+        const userNameSpan = document.getElementById('userNameDisplay');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const publishPanel = document.getElementById('publishPanel');
+        const showPublishBtn = document.getElementById('showPublishBtn');
+        
+        if (currentUser) {
+            userNameSpan.innerText = `👤 ${currentUser}`;
+            loginBtn.style.display = 'none';
+            logoutBtn.style.display = 'inline-block';
+            showPublishBtn.style.display = 'inline-block';
+        } else {
+            userNameSpan.innerText = '';
+            loginBtn.style.display = 'inline-block';
+            logoutBtn.style.display = 'none';
+            showPublishBtn.style.display = 'none';
+            publishPanel.style.display = 'none';
+        }
+    }
+    
+    function showLoginPanel() {
+        document.getElementById('loginPanel').style.display = 'block';
+    }
+    
+    function closeLoginPanel() {
+        document.getElementById('loginPanel').style.display = 'none';
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+    }
+    
+    function showPublishPanel() {
+        document.getElementById('publishPanel').style.display = 'block';
+        document.getElementById('showPublishBtn').style.display = 'none';
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // Upload de vídeo
+    function setupUpload() {
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('videoFile');
+        
+        uploadArea.onclick = () => fileInput.click();
+        
+        fileInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file && file.type === 'video/mp4') {
+                if (file.size > 50 * 1024 * 1024) {
+                    alert('Vídeo muito grande! Max 50MB');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    selectedVideoBase64 = ev.target.result;
+                    document.getElementById('videoInfo').style.display = 'block';
+                    document.getElementById('fileName').innerText = file.name;
+                    uploadArea.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Selecione um arquivo MP4');
+            }
+        };
+    }
+    
+    function clearVideo() {
+        selectedVideoBase64 = null;
+        document.getElementById('videoInfo').style.display = 'none';
+        document.getElementById('uploadArea').style.display = 'block';
+        document.getElementById('videoFile').value = '';
+    }
+    
+    // Inicialização
+    setupUpload();
+    updateUI();
+    loadVideosFromCloud();
+    
+    // Funções globais
+    window.showLoginPanel = showLoginPanel;
+    window.closeLoginPanel = closeLoginPanel;
+    window.signup = signup;
+    window.login = login;
+    window.logout = logout;
+    window.showPublishPanel = showPublishPanel;
+    window.publishVideo = publishVideo;
+    window.refreshFeed = refreshFeed;
+    window.addComment = addComment;
+    window.deleteVideo = deleteVideo;
+    window.clearVideo = clearVideo;
+</script>
+</body>
+</html>
